@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ข่อยคิดเลขเก่ง โดย บ่าวโย ไทยเเลน</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Prompt', sans-serif;
+        }
+        body {
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 750px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 24px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin: 0 0 8px 0;
+            color: #1e3a5f;
+        }
+        .sub {
+            color: #4a627a;
+            margin-bottom: 24px;
+            border-left: 4px solid #4285f4;
+            padding-left: 12px;
+        }
+        .upload-area {
+            background: #f8fafc;
+            border: 2px dashed #90a4c3;
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 20px;
+        }
+        .upload-area:hover {
+            background: #eef2ff;
+            border-color: #4285f4;
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            flex: 1;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #0f2b44;
+            transform: scale(0.97);
+        }
+        button:disabled {
+            background: #9eabb8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .camera-btn {
+            background: #0f5c3f;
+        }
+        .camera-btn:hover:not(:disabled) {
+            background: #0a4230;
+        }
+        .preview-img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 16px;
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+        }
+        .result-box {
+            background: #f1f5f9;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            border-left: 5px solid #34a853;
+        }
+        .chat-area {
+            margin-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+        }
+        .chat-input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            background: white;
+        }
+        .chat-input:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 2px rgba(66,133,244,0.2);
+        }
+        .send-btn {
+            background: #4285f4;
+            flex: 0 0 auto;
+            padding: 12px 24px;
+        }
+        .chat-history {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+        .chat-message {
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            max-width: 85%;
+        }
+        .user-msg {
+            background: #e2e8f0;
+            margin-left: auto;
+            text-align: right;
+        }
+        .ai-msg {
+            background: #dbeafe;
+            border-left: 3px solid #4285f4;
+        }
+        .badge {
+            background: #e9ecef;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+        footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 24px;
+            color: #5b6e8c;
+        }
+        .provider-select {
+            margin: 12px 0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .provider-select select {
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 0.9rem;
+        }
+        .free-badge {
+            background: #34a853;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .info-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            font-size: 0.75rem;
+            margin: 12px 0;
+            border-radius: 12px;
+        }
+        /* กล้องเรียลไทม์ */
+        .camera-container {
+            position: relative;
+            margin-top: 12px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #1a1a2e;
+        }
+        #cameraVideo {
+            width: 100%;
+            border-radius: 16px;
+            background: #1a1a2e;
+            transform: scaleX(-1);
+        }
+        .countdown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+        }
+        .countdown-number {
+            font-size: 80px;
+            font-weight: bold;
+            color: white;
+            background: rgba(0,0,0,0.6);
+            width: 120px;
+            height: 120px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(255,255,255,0.3);
+        }
+        .camera-controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .close-camera {
+            background: #dc2626;
+        }
+        .close-camera:hover {
+            background: #b91c1c;
+        }
+        .flash-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+        .camera-preview-active {
+            border: 3px solid #34a853;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>ข่อยคิดเลขเก่ง โดย บ่าวโย<span class="free-badge">ฟรี 100%</span></h1>
+    <div class="sub">
+        ✅ ถ่ายภาพเรียลไทม์ / อัปโหลดรูปโจทย์ (ตัวเลข, เมทริกซ์, สมการ)<br>
+        ✅ กดถ่ายภาพ → นับถอยหลัง 2 วินาที → ถ่ายอัตโนมัติ<br>
+        ✅ พิมพ์โจทย์ในแชท หรือถามต่อยอด
+    </div>
+
+    <div class="info-note">
+        ⚡ <strong>Groq API ฟรีจริง!</strong> ใช้ Llama 3.3 70B เก่งเลขที่สุด<br>
+        รับ rate limit ~30 requests/min
+    </div>
+
+    <!-- ส่วนอัปโหลดรูป -->
+    <div class="upload-area" id="uploadArea">
+        📸 คลิกเพื่อเลือกรูป หรือลากไฟล์มาวางที่นี่<br>
+        <span style="font-size:12px;">รองรับ JPG, PNG, WEBP</span>
+        <input type="file" id="fileInput" accept="image/*, .jpg, .png, .jpeg">
+        <div id="preview"></div>
+    </div>
+
+    <div class="btn-group">
+        <button id="cameraBtn" class="camera-btn">📷 เปิดกล้องถ่ายภาพ</button>
+        <button id="clearBtn">🗑️ ล้างทั้งหมด</button>
+    </div>
+
+    <!-- กล้องเรียลไทม์ -->
+    <div id="cameraSection" style="display: none;">
+        <div class="camera-container" id="cameraContainer">
+            <video id="cameraVideo" autoplay playsinline></video>
+            <div id="countdownOverlay" class="countdown-overlay" style="display: none;">
+                <div class="countdown-number" id="countdownNumber">2</div>
+            </div>
+        </div>
+        <div class="camera-controls">
+            <button id="captureBtn" style="background: #ef4444;">📸 ถ่ายภาพ (นับถอยหลัง 2 วิ)</button>
+            <button id="closeCameraBtn" class="close-camera">❌ ปิดกล้อง</button>
+        </div>
+    </div>
+
+    <!-- เลือกโมเดล -->
+    <div class="provider-select">
+        <span style="font-weight:bold;">🤖 เลือกโมเดล (ฟรีทั้งหมด):</span>
+        <select id="modelSelect">
+            <option value="llama" selected>🦙 Llama 3.3 70B (เทพที่สุด เก่งเลขสุด)</option>
+            <option value="gemma9b">🟢 Gemma 2 9B (เล็ก รวดเร็ว)</option>
+            <option value="llama31">🦙 Llama 3.1 8B (เร็ว)</option>
+            <option value="gemini">🔵 Gemini 1.5 Flash (Google ฟรี รองรับรูป)</option>
+        </select>
+    </div>
+
+    <!-- API Key -->
+    <div class="badge" id="apiStatus">🔑 รอใส่ API Key</div>
+    <input type="text" id="apiKeyInput" placeholder="ใส่ Groq API Key (สมัครฟรีที่ console.groq.com)" style="width:100%; padding:12px; margin:12px 0; border-radius:40px; border:1px solid #ccc; font-family:monospace;" value="">
+    <div style="font-size:0.7rem; color:#666; margin-top:-8px; margin-bottom:12px;">
+        💡 วิธีสมัครฟรี: <a href="https://console.groq.com" target="_blank">console.groq.com</a> → Sign Up → API Keys → Create Key
+    </div>
+
+    <!-- ช่องแชท -->
+    <div class="chat-area">
+        <div style="font-weight:bold; margin-bottom:8px;">💬 ช่องแชทถามโจทย์หรือเมทริกซ์</div>
+        <div class="chat-history" id="chatHistory">
+            <div class="chat-message ai-msg">🤖 ทักทาย! พิมพ์โจทย์เลข หรือถ่ายรูป/อัปโหลดรูปมาก็ได้</div>
+        </div>
+        <div class="chat-input-group">
+            <input type="text" id="chatInput" class="chat-input" placeholder="พิมพ์โจทย์ เช่น det([[1,2],[3,4]]) หรือ ∫ x² dx หรือ 25 × 4 + 7²">
+            <button id="sendChatBtn" class="send-btn">ส่ง ➤</button>
+        </div>
+    </div>
+
+    <!-- ผลลัพธ์หลัก -->
+    <div id="result" class="result-box">
+        💡 ผลลัพธ์จะแสดงที่นี่และในแชท<br>
+        - สูตรที่ใช้<br>
+        - วิธีคิดทีละขั้น<br>
+        - คำตอบตัวเลข/เมทริกซ์
+    </div>
+    <footer>
+        ⚡ Groq API ฟรี 100% | ถ่ายรูปนับถอยหลัง 2 วินาที | กล้องเรียลไทม์
+    </footer>
+</div>
+
+<div id="flashEffect" class="flash-effect"></div>
+
+<script>
+    // DOM elements
+    const fileInput = document.getElementById('fileInput');
+    const uploadArea = document.getElementById('uploadArea');
+    const previewDiv = document.getElementById('preview');
+    const cameraBtn = document.getElementById('cameraBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultDiv = document.getElementById('result');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const chatInput = document.getElementById('chatInput');
+    const sendChatBtn = document.getElementById('sendChatBtn');
+    const chatHistory = document.getElementById('chatHistory');
+    const modelSelect = document.getElementById('modelSelect');
+    const cameraSection = document.getElementById('cameraSection');
+    const cameraVideo = document.getElementById('cameraVideo');
+    const captureBtn = document.getElementById('captureBtn');
+    const closeCameraBtn = document.getElementById('closeCameraBtn');
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownNumber = document.getElementById('countdownNumber');
+    const flashEffect = document.getElementById('flashEffect');
+
+    let currentImageDataURL = null;
+    let mediaStream = null;
+    let countdownInterval = null;
+    let isCountdownActive = false;
+
+    // ========== ฟังก์ชันแชท ==========
+    function addChatMessage(text, isUser) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `chat-message ${isUser ? 'user-msg' : 'ai-msg'}`;
+        msgDiv.style.whiteSpace = 'pre-wrap';
+        msgDiv.innerHTML = isUser ? `🧑 ${escapeHtml(text)}` : `🤖 ${escapeHtml(text)}`;
+        chatHistory.appendChild(msgDiv);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+
+    function updateResultBox(text) {
+        resultDiv.innerHTML = `<div style="font-weight:bold;">🧾 ผลลัพธ์ล่าสุด:</div><div style="white-space:pre-wrap;">${escapeHtml(text)}</div>`;
+    }
+
+    // เอฟเฟกต์แฟลช
+    function showFlash() {
+        flashEffect.style.opacity = '1';
+        setTimeout(() => {
+            flashEffect.style.opacity = '0';
+        }, 100);
+    }
+
+    // ถ่ายภาพจากกล้อง (ไม่ต้องรอ user confirm)
+    async function capturePhoto() {
+        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+            addChatMessage("❌ กล้องยังไม่พร้อม", false);
+            return null;
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = cameraVideo.videoWidth;
+        canvas.height = cameraVideo.videoHeight;
+        const ctx = canvas.getContext('2d');
+        
+        // วาดภาพแบบกลับด้าน (mirror) เหมือนที่เห็นในจอ
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+        
+        const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+        showFlash();
+        return dataURL;
+    }
+
+    // นับถอยหลังแล้วถ่าย
+    async function startCountdown() {
+        if (isCountdownActive) return;
+        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+            addChatMessage("❌ กรุณารอให้กล้องพร้อมก่อนถ่ายภาพ", false);
+            return;
+        }
+
+        isCountdownActive = true;
+        captureBtn.disabled = true;
+        let count = 2;
+        countdownNumber.textContent = count;
+        countdownOverlay.style.display = 'flex';
+        
+        countdownInterval = setInterval(async () => {
+            count--;
+            if (count >= 1) {
+                countdownNumber.textContent = count;
+            } else {
+                clearInterval(countdownInterval);
+                countdownOverlay.style.display = 'none';
+                
+                // ถ่ายภาพ
+                const imageDataURL = await capturePhoto();
+                if (imageDataURL) {
+                    showPreview(imageDataURL);
+                    await askFromImage(imageDataURL, null);
+                }
+                
+                isCountdownActive = false;
+                captureBtn.disabled = false;
+            }
+        }, 1000);
+    }
+
+    // ========== เปิด/ปิดกล้อง ==========
+    async function openCamera() {
+        try {
+            if (mediaStream) {
+                closeCamera();
+            }
+            
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: 'environment' } // ใช้กล้องหลัง
+            });
+            mediaStream = stream;
+            cameraVideo.srcObject = stream;
+            
+            cameraSection.style.display = 'block';
+            cameraBtn.style.display = 'none';
+            
+            // รอให้ video พร้อม
+            await new Promise((resolve) => {
+                cameraVideo.onloadedmetadata = () => {
+                    cameraVideo.play();
+                    resolve();
+                };
+            });
+            
+            addChatMessage("📷 เปิดกล้องเรียลไทม์แล้ว กด 'ถ่ายภาพ' เพื่อถ่าย (นับถอยหลัง 2 วิ)", false);
+        } catch (err) {
+            addChatMessage(`❌ เปิดกล้องไม่ได้: ${err.message}`, false);
+        }
+    }
+
+    function closeCamera() {
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+        cameraVideo.srcObject = null;
+        cameraSection.style.display = 'none';
+        cameraBtn.style.display = 'block';
+        
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            isCountdownActive = false;
+        }
+        countdownOverlay.style.display = 'none';
+        if (captureBtn) captureBtn.disabled = false;
+    }
+
+    // ========== API CALLS ==========
+    async function callGroq(promptText, modelName) {
+        const API_KEY = apiKeyInput.value.trim();
+        if (!API_KEY) {
+            return "⚠️ กรุณาใส่ Groq API Key (สมัครฟรีที่ console.groq.com)";
+        }
+
+        const modelMap = {
+            'gemma9b': 'gemma2-9b-it',
+            'llama': 'llama-3.3-70b-versatile',
+            'llama31': 'llama-3.1-8b-instant'
+        };
+
+        const requestBody = {
+            model: modelMap[modelName] || 'llama-3.3-70b-versatile',
+            messages: [
+                { role: "system", content: "คุณคือนักคณิตศาสตร์อัจฉริยะ คำนวณให้แม่นยำ แสดงสูตรและวิธีคิดทีละขั้น ตอบเป็นภาษาไทย" },
+                { role: "user", content: promptText }
+            ],
+            temperature: 0.1,
+            max_tokens: 4096
+        };
+
+        try {
+            const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestBody)
+            });
+            const data = await response.json();
+            if (data.error) {
+                return `❌ API Error: ${data.error.message}`;
+            }
+            return data.choices?.[0]?.message?.content || "ไม่สามารถประมวลผลได้";
+        } catch (err) {
+            return `❌ เกิดข้อผิดพลาด: ${err.message}`;
+        }
+    }
+
+    async function callGeminiAPI(promptText, imageBase64 = null) {
+        const API_KEY = apiKeyInput.value.trim();
+        if (!API_KEY) {
+            return "⚠️ กรุณาใส่ Gemini API Key (ได้ที่ aistudio.google.com)";
+        }
+
+        const parts = [{ text: promptText }];
+        if (imageBase64) {
+            const rawBase64 = imageBase64.split(',')[1];
+            parts.push({
+                inline_data: { mime_type: "image/jpeg", data: rawBase64 }
+            });
+        }
+
+        const requestBody = {
+            contents: [{ parts: parts }],
+            generationConfig: { temperature: 0.1, topP: 0.95 }
+        };
+
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+            const data = await response.json();
+            if (data.error) return `❌ Gemini Error: ${data.error.message}`;
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || "ไม่สามารถประมวลผลได้";
+        } catch (err) {
+            return `❌ เกิดข้อผิดพลาด: ${err.message}`;
+        }
+    }
+
+    async function callAI(promptText, imageBase64 = null) {
+        const model = modelSelect.value;
+        
+        if (model === 'gemini') {
+            return await callGeminiAPI(promptText, imageBase64);
+        }
+        
+        let finalPrompt = promptText;
+        if (imageBase64) {
+            finalPrompt = `[ผู้ใช้ส่งรูปภาพ] ${promptText}\n\nอ่านตัวเลข/สมการ/เมทริกซ์จากรูป แล้วคำนวณให้ถูกต้อง`;
+        }
+        
+        return await callGroq(finalPrompt, model);
+    }
+
+    async function askMathQuestion(question) {
+        if (!question.trim()) return;
+        addChatMessage(question, true);
+        chatInput.value = '';
+        
+        const fullPrompt = `โจทย์คณิตศาสตร์: ${question}
+
+1. บอกสูตรที่ใช้
+2. แสดงวิธีคิดทีละขั้น
+3. คำนวณผลลัพธ์ (ถ้าเมทริกซ์: det, inverse, transpose)
+4. สรุป **คำตอบ = ...**
+5. ตอบภาษาไทย`;
+
+        const result = await callAI(fullPrompt, null);
+        if (result) {
+            addChatMessage(result, false);
+            updateResultBox(result);
+        }
+    }
+
+    async function askFromImage(imageDataURL, userMessage = null) {
+        if (!imageDataURL) return;
+        
+        let promptText = `โจทย์อยู่ในรูปภาพ
+
+1. อ่านตัวเลข/สมการ/เมทริกซ์จากภาพ
+2. บอกสูตรที่ใช้
+3. แสดงวิธีคิดทีละขั้น
+4. คำนวณผลลัพธ์
+5. สรุป **คำตอบ = ...**
+6. ตอบภาษาไทย`;
+
+        if (userMessage) {
+            promptText += `\n\nผู้ใช้: ${userMessage}`;
+        }
+
+        const result = await callAI(promptText, imageDataURL);
+        if (result) {
+            addChatMessage(result, false);
+            updateResultBox(result);
+        }
+    }
+
+    // ========== UI Functions ==========
+    function showPreview(dataURL) {
+        previewDiv.innerHTML = `<img src="${dataURL}" class="preview-img" alt="preview">`;
+        currentImageDataURL = dataURL;
+    }
+
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Event Listeners
+    fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const base64 = await fileToBase64(file);
+        showPreview(base64);
+        await askFromImage(base64, null);
+    });
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.style.background = '#e6f0ff';
+    });
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.style.background = '#f8fafc';
+    });
+    uploadArea.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        uploadArea.style.background = '#f8fafc';
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            const base64 = await fileToBase64(file);
+            showPreview(base64);
+            await askFromImage(base64, null);
+        } else {
+            addChatMessage("❌ กรุณาเลือกไฟล์ภาพเท่านั้น", false);
+        }
+    });
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    cameraBtn.addEventListener('click', openCamera);
+    closeCameraBtn.addEventListener('click', closeCamera);
+    captureBtn.addEventListener('click', startCountdown);
+
+    clearBtn.addEventListener('click', () => {
+        previewDiv.innerHTML = '';
+        currentImageDataURL = null;
+        resultDiv.innerHTML = '💡 ล้างเรียบร้อยแล้ว รอโจทย์ใหม่';
+        chatHistory.innerHTML = '<div class="chat-message ai-msg">🤖 ล้างประวัติแชทแล้ว พิมพ์โจทย์หรือถ่ายรูปได้เลย</div>';
+        fileInput.value = '';
+        if (mediaStream) closeCamera();
+    });
+
+    sendChatBtn.addEventListener('click', () => {
+        const question = chatInput.value.trim();
+        if (question) askMathQuestion(question);
+    });
+
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendChatBtn.click();
+        }
+    });
+
+    modelSelect.addEventListener('change', () => {
+        const model = modelSelect.value;
+        if (model === 'gemini') {
+            document.getElementById('apiStatus').innerHTML = '🔵 ใช้ Gemini ต้องใส่ API Key จาก aistudio.google.com';
+            apiKeyInput.placeholder = 'ใส่ Gemini API Key (aistudio.google.com)';
+        } else {
+            document.getElementById('apiStatus').innerHTML = '⚡ ใช้ Groq API ต้องใส่ API Key จาก console.groq.com';
+            apiKeyInput.placeholder = 'ใส่ Groq API Key (console.groq.com)';
+        }
+    });
+
+    apiKeyInput.addEventListener('input', () => {
+        if (apiKeyInput.value.trim().length > 10) {
+            document.getElementById('apiStatus').innerHTML = '✅ พร้อมใช้งาน (มี API Key)';
+            document.getElementById('apiStatus').style.background = '#d1fae5';
+        } else {
+            const model = modelSelect.value;
+            if (model === 'gemini') {
+                document.getElementById('apiStatus').innerHTML = '🔵 รอใส่ Gemini API Key';
+            } else {
+                document.getElementById('apiStatus').innerHTML = '⚡ รอใส่ Groq API Key';
+            }
+            document.getElementById('apiStatus').style.background = '#e9ecef';
+        }
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
